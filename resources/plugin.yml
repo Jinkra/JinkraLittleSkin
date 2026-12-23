@@ -1,0 +1,7 @@
+name: JinkraLittleSkin
+version: 1.2.1
+main: cn.slatt.littleskin.LittleSkinPlugin
+api-version: '1.21'
+depend: [SkinsRestorer]
+author: Jinkra
+description: 离线服皮肤兜底：直连 Mojang 纠正正版皮肤，非正版按同名加载 LittleSkin 皮肤
