@@ -37,8 +37,4 @@ powershell -ExecutionPolicy Bypass -File build.ps1 -Jdk "JDK 所在的文件夹"
 
 成品是 `dist\JinkraLittleSkin.jar`。
 
-## 其他插件
-
-[JinkraTune](https://github.com/Jinkra/JinkraTune)、[JinkraTabSlim](https://github.com/Jinkra/JinkraTabSlim)、[JinkraConsole](https://github.com/Jinkra/JinkraConsole)、烟花秀 [JinkraFireworks](https://github.com/Jinkra/jinkra-firework)
-
 © Made by [Jinkra](https://jinkra.slatt.cn)
