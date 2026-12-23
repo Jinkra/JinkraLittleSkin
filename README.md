@@ -20,7 +20,7 @@ Paper 1.21 以上（Leaf、Purpur 等同系核心也可以），并装有 [Skins
 
 ## 安装
 
-编译出 jar，放进服务器的 `plugins` 文件夹，重启。
+从 [Releases](https://github.com/Jinkra/JinkraLittleSkin/releases) 下载 `JinkraLittleSkin.jar`，放进服务器的 `plugins` 文件夹，重启。
 
 旧名 SlattLittleSkin。换的时候删掉旧 jar，**不要两个一起装**。以前存下的皮肤会自动接着用。
 
