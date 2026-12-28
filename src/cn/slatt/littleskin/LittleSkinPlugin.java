@@ -4,7 +4,9 @@ import com.destroystokyo.paper.profile.ProfileProperty;
 import net.skinsrestorer.api.PropertyUtils;
 import net.skinsrestorer.api.SkinsRestorerProvider;
 import net.skinsrestorer.api.property.InputDataResult;
+import net.skinsrestorer.api.property.SkinIdentifier;
 import net.skinsrestorer.api.property.SkinProperty;
+import net.skinsrestorer.api.property.SkinType;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -105,9 +107,15 @@ public final class LittleSkinPlugin extends JavaPlugin implements Listener {
         }, seconds, TimeUnit.SECONDS);
     }
 
-    /** 还在线，而且没有自己设置过皮肤 */
+    /** 还在线，而且没有自己设置过皮肤。用 /skin set 设成自己正版账号的也算没设过：SkinsRestorer 会一直用当时那份，之后换了披风不更新 */
     private boolean waiting(UUID id) {
-        return Bukkit.getPlayer(id) != null && SkinsRestorerProvider.get().getPlayerStorage().getSkinIdOfPlayer(id).isEmpty();
+        Player p = Bukkit.getPlayer(id);
+        if (p == null) return false;
+        SkinIdentifier set = SkinsRestorerProvider.get().getPlayerStorage().getSkinIdOfPlayer(id).orElse(null);
+        if (set == null) return true;
+        SkinStore.Saved s = store.get(p.getName());
+        return set.getSkinType() == SkinType.PLAYER && s != null && s.premium()
+                && set.getIdentifier().replace("-", "").equalsIgnoreCase(PropertyUtils.getSkinProfileData(SkinProperty.of(s.value(), s.signature())).getProfileId().replace("-", ""));
     }
 
     private void refresh(UUID id, String name, int attempt) {
@@ -170,7 +178,11 @@ public final class LittleSkinPlugin extends JavaPlugin implements Listener {
         });
     }
 
+    /** 皮肤和披风的地址，任何一个变了都算换过 */
     private static String hash(String value) {
-        try { return PropertyUtils.getSkinTextureHash(value); } catch (Throwable t) { return null; }
+        try {
+            var t = PropertyUtils.getSkinProfileData(value).getTextures();
+            return t.getSKIN().getUrl() + (t.getCAPE() == null ? "" : t.getCAPE().getUrl());
+        } catch (Throwable t) { return null; }
     }
 }
