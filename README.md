@@ -13,6 +13,7 @@ Paper 1.21 以上（Leaf、Purpur 等同系核心也可以），并装有 [Skins
 1. 直连 Mojang 判断是不是正版。
 2. 是正版，换上正版皮肤；不是正版，按同名去 [LittleSkin](https://littleskin.cn) 查，查到就换上。
 
+- 用 `/skin` 设置过皮肤的玩家，进服后会换上自己设的那个。SkinsRestorer 关掉进服换肤（它会拖慢登录）时也有效。
 - 查到过的皮肤存在 `plugins/JinkraLittleSkin/skins.json`，Mojang 连不上时照样能用。
 - 查不到会一直重试，直到玩家离开。开服一分钟后会提前查好来过的和白名单里的玩家。
 - 正版玩家在官网换了皮肤或披风，下次进服就会更新。用 `/skin set` 设成自己正版账号的也一样。

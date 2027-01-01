@@ -35,6 +35,7 @@ import java.util.concurrent.TimeUnit;
  *  - 不是正版：按同名去 LittleSkin 查皮肤，经 MineSkin 签名后换上。
  * Mojang 从这台服务器访问时好时坏，所以查到过的皮肤都存盘：进服先换上存着的，再在后台更新；查不到就一直重试到玩家离开。
  * 不写进玩家的皮肤设置，玩家随时可以用 /skin 改成别的。
+ * 玩家用 /skin 设置过的，进服后换上他设的那个：子服关掉了 SkinsRestorer 的进服换肤（会拖慢登录），得由这里补上。
  */
 public final class LittleSkinPlugin extends JavaPlugin implements Listener {
     private static final long FRESH_MS = 10 * 60 * 1000L, DAY_MS = 24 * 60 * 60 * 1000L;
@@ -100,7 +101,7 @@ public final class LittleSkinPlugin extends JavaPlugin implements Listener {
         UUID id = p.getUniqueId();
         String name = p.getName();
         pool.schedule(() -> {
-            if (!waiting(id)) return;
+            if (!waiting(id)) { applyOwn(id, name); return; }
             SkinStore.Saved s = store.get(name);
             if (s != null) apply(id, name, s);
             if ((s == null || System.currentTimeMillis() - s.at() > FRESH_MS) && busy.add(name)) refresh(id, name, 0);
@@ -163,18 +164,27 @@ public final class LittleSkinPlugin extends JavaPlugin implements Listener {
         return s;
     }
 
-    /** 当前皮肤和目标不同时才换，避免无谓地刷新 */
+    /** 换上玩家用 /skin 设的皮肤，只读已存下的数据，不联网 */
+    private void applyOwn(UUID id, String name) {
+        SkinsRestorerProvider.get().getPlayerStorage().getSkinOfPlayer(id).ifPresent(s -> apply(id, name, s, "自己设置的", false));
+    }
+
     private void apply(UUID id, String name, SkinStore.Saved skin) {
+        apply(id, name, SkinProperty.of(skin.value(), skin.signature()), skin.premium() ? "正版" : " LittleSkin ", !skin.premium());
+    }
+
+    /** 当前皮肤和目标不同时才换，避免无谓地刷新 */
+    private void apply(UUID id, String name, SkinProperty skin, String kind, boolean tell) {
         Bukkit.getScheduler().runTask(this, () -> {
             Player p = Bukkit.getPlayer(id);
             if (p == null) return;
-            String want = hash(skin.value());
+            String want = hash(skin.getValue());
             for (ProfileProperty pp : p.getPlayerProfile().getProperties()) {
                 if ("textures".equals(pp.getName()) && want != null && want.equals(hash(pp.getValue()))) return;
             }
-            SkinsRestorerProvider.get().getSkinApplier(Player.class).applySkin(p, SkinProperty.of(skin.value(), skin.signature()));
-            if (!skin.premium()) p.sendRichMessage("<green>已从 LittleSkin 加载你的皮肤</green>");
-            getLogger().info("已为 " + name + " 换上" + (skin.premium() ? "正版" : " LittleSkin ") + "皮肤");
+            SkinsRestorerProvider.get().getSkinApplier(Player.class).applySkin(p, skin);
+            if (tell) p.sendRichMessage("<green>已从 LittleSkin 加载你的皮肤</green>");
+            getLogger().info("已为 " + name + " 换上" + kind + "皮肤");
         });
     }
 
